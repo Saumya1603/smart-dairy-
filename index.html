@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10291f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Smart-Dairy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident, friendly consumer health app — calm, clear, trustworthy.
+   IDEA: the phone screen behaves like the strip's own calibration card: real pad colours, read against a scale.
+   PICTURE: the user's strip photo with five numbered pad markers, then a verdict card with colour scales.
+   COLOUR and TYPE: deep dairy-green field, cream surfaces, teal action, turmeric accent; Space Grotesk + DM Sans.
+   LAYOUT: a single phone-width app column with bottom tab bar; full-bleed on phones, a device on desktop. */
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#0f1a15);--card:light-dark(#ffffff,#18261f);--ink:light-dark(#10291f,#eef3ee);--mute:light-dark(#5b6b63,#9fb2a8);--line:light-dark(#e6e1d6,#28392f);--teal:#0e7c6b;--deep:#10291f;--sun:#d9771f;--ok:#1d8a4e;--warn:#c98a12;--bad:#c63a32}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#10291f;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;display:flex;justify-content:center;align-items:center}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,label:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{width:100%;max-width:430px;height:100dvh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:600px){.app{height:min(880px,calc(100dvh - 40px));border-radius:36px;box-shadow:0 30px 80px #0008,0 0 0 10px #0b1d16,0 0 0 11px #2c4a3d}}
+.top{background:var(--deep);color:#fff;padding:14px 18px 16px;display:flex;align-items:center;gap:10px;flex:none}
+.logo{width:36px;height:36px;border-radius:11px;background:#f8f6f1;display:grid;place-items:center;flex:none}
+.top b{font:700 19px "Space Grotesk",sans-serif;display:block}.top small{color:#a9c7b9;font-size:12.5px}
+.top .ai{margin-left:auto;font-size:12px;background:#ffffff1a;padding:5px 10px;border-radius:99px;color:#cfe6dc;white-space:nowrap}
+.top .ai i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ddc84;margin-right:6px;vertical-align:1px}
+main{flex:1;overflow-y:auto;padding:18px 18px 28px}
+.scr{display:none}.scr.on{display:block;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-weight:700;font-size:16.5px;padding:12px 16px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sun{background:var(--sun)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.muted{color:var(--mute);font-size:14px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{background:none;border:0;color:var(--mute);font-size:12px;padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+.tabs button.on{color:var(--teal);font-weight:700}
+.tabs svg{width:22px;height:22px}
+</style>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="20" rx="2" fill="#fff" stroke="#10291f" stroke-width="1.4"/><rect x="10.2" y="4" width="3.6" height="2.6" fill="#2a2a5a"/><rect x="10.2" y="8" width="3.6" height="2.6" fill="#dd6a6a"/><rect x="10.2" y="12" width="3.6" height="2.6" fill="#3f86b0"/><rect x="10.2" y="16" width="3.6" height="2.6" fill="#e4d05a"/></svg></div>
+    <div><b>Smart-Dairy</b><small>Solid dairy purity scanner</small></div>
+    <span class="ai"><i></i>AI ready</span>
+  </header>
+  <main id="main">
+
+<style>
+.hero{background:var(--deep);color:#fff;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.hero h1{font-size:28px;max-width:13ch}.hero p{color:#bcd6ca;margin:8px 0 16px;font-size:15px;max-width:30ch}
+.hero svg.deco{position:absolute;right:-6px;bottom:-10px;width:120px;opacity:.95}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 16px;min-height:44px;font-weight:500}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.sec{font:700 17px "Space Grotesk",sans-serif;margin:22px 0 10px}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.demo button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);min-height:44px}
+.demo span{display:flex;gap:3px;margin-bottom:8px}.demo span i{width:16px;height:16px;border-radius:4px}
+.demo b{display:block;font-size:14.5px}.demo small{color:var(--mute);font-size:12.5px}
+</style>
+<section class="scr on" id="s-home">
+  <div class="hero">
+    <h1>Is your paneer really pure?</h1>
+    <p>Dip, snap, and our AI reads all five reaction pads in seconds.</p>
+    <button class="btn sun" data-go="steps" style="max-width:220px;position:relative;z-index:1">Start a test</button>
+    <svg class="deco" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-24 60 60)"><rect x="46" y="4" width="28" height="112" rx="6" fill="#f8f6f1"/><rect x="51" y="14" width="18" height="14" rx="2" fill="#232445"/><rect x="51" y="34" width="18" height="14" rx="2" fill="#f3ead6"/><rect x="51" y="54" width="18" height="14" rx="2" fill="#3f86b0"/><rect x="51" y="74" width="18" height="14" rx="2" fill="#e4d05a"/><rect x="51" y="94" width="18" height="14" rx="2" fill="#e3b9cc"/></g></svg>
+  </div>
+  <div class="sec">What are you testing?</div>
+  <div class="chips" id="samples"></div>
+  <div class="sec">No strip handy? Try a sample photo</div>
+  <div class="demo">
+    <button data-demo="pure"><span><i style="background:#e9b54e"></i><i style="background:#f3ead6"></i><i style="background:#e7d44c"></i><i style="background:#e4d05a"></i><i style="background:#f4f0e4"></i></span><b>Pure paneer</b><small>Sample strip photo</small></button>
+    <button data-demo="bad"><span><i style="background:#2b2b55"></i><i style="background:#efd5c4"></i><i style="background:#3f86b0"></i><i style="background:#d7c06a"></i><i style="background:#e3b9cc"></i></span><b>Street-shop paneer</b><small>Sample strip photo</small></button>
+  </div>
+  <p class="muted" style="margin-top:18px">Smart-Dairy kit · 5 pads · ₹42 a test · results in about 2 minutes</p>
+</section>
+
+<style>
+.step{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-of-type{border:0}
+.num{width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 16px "Space Grotesk",sans-serif}
+.step h3{font-size:17px;margin:6px 0 4px}.step p{margin:0;color:var(--mute);font-size:14.5px}
+.tmr{margin-top:10px;border:1.5px solid var(--teal);color:var(--teal);background:none;border-radius:99px;padding:8px 14px;min-height:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.tmr.done{background:var(--teal);color:#fff}
+.up{position:relative;margin-top:16px}
+.up input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+</style>
+<section class="scr" id="s-steps">
+  <h2 style="font-size:26px">Three steps to verified dairy</h2>
+  <p class="muted" id="stepSample"></p>
+  <div class="card" style="padding:2px 16px;margin-top:12px">
+    <div class="step"><div class="num">1</div><div><h3>Mash &amp; dilute</h3><p>Crush a pea-sized piece in the pouch with the warm-water buffer. Squeeze for 30 seconds.</p><button class="tmr" data-t="30">Start 0:30 timer</button></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Drop onto the strip</h3><p>Use the dropper to put one drop on each of the 5 pads. Let the colours develop for 60 seconds.</p><button class="tmr" data-t="60">Start 1:00 timer</button></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Snap &amp; verify</h3><p>Lay the strip flat on a white surface in daylight and take a clear, close photo. Pad 1 (starch) is nearest the handle.</p></div></div>
+  </div>
+  <label class="btn up" for="file"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take or upload strip photo<input type="file" id="file" accept="image/*" capture="environment"></label>
+  <button class="btn alt" style="margin-top:10px" data-go="home">Back</button>
+</section>
+
+<style>
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#000;touch-action:none;user-select:none}
+.stage img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain}
+.mk{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #10291f,0 4px 10px #0008;display:grid;place-items:center;color:#fff;font:700 14px "Space Grotesk";background:#0e7c6bcc;cursor:grab;touch-action:none}
+.mk::after{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px dashed #fff8}
+.hint{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14.5px}
+.hint b{color:var(--teal)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin-bottom:12px}
+</style>
+<section class="scr" id="s-place">
+  <h2 style="font-size:24px">Check the pad markers</h2>
+  <div class="hint"><span>AI has located the strip. <b>Drag any dot</b> that isn't sitting on its pad.</span></div>
+  <div class="stage" id="stage"><img id="photo" alt="Your strip photo"></div>
+  <div class="leg" id="leg" style="margin-top:10px"></div>
+  <div class="row"><button class="btn alt" id="flip">Flip order</button><button class="btn alt" id="redo">Retake</button></div>
+  <button class="btn" style="margin-top:10px" id="go">Analyse colours</button>
+</section>
+
+<style>
+.bot{display:flex;gap:10px;align-items:flex-end;margin:10px 0}
+.av{width:36px;height:36px;border-radius:12px;background:var(--deep);display:grid;place-items:center;flex:none}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:15px;animation:in .3s ease}
+.bub .d{display:inline-flex;gap:4px}.bub .d i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1s infinite}
+.bub .d i:nth-child(2){animation-delay:.15s}.bub .d i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.scan{position:relative;border-radius:18px;overflow:hidden}
+.scan img{width:100%;display:block;max-height:220px;object-fit:cover}
+.scan::after{content:"";position:absolute;left:0;right:0;height:40%;background:linear-gradient(transparent,#3ddc8466,transparent);animation:sw 1.4s linear infinite}
+@keyframes sw{from{top:-40%}to{top:100%}}
+</style>
+<section class="scr" id="s-think">
+  <div class="scan"><img id="thumb" alt=""></div>
+  <div id="chat"></div>
+</section>
+
+<style>
+.verdict{border-radius:24px;padding:20px;color:#fff;position:relative}
+.verdict small{opacity:.85;font-size:13.5px}.verdict h2{font-size:30px;margin:4px 0 6px;padding-right:64px}.verdict small{display:block;padding-right:64px}
+.verdict p{margin:0;font-size:15px;opacity:.95}
+.ring{position:absolute;right:16px;top:16px;width:58px;height:58px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}
+.pad{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.pad:last-child{border:0}
+.sw{width:44px;height:44px;border-radius:12px;border:1px solid #0002;box-shadow:inset 0 0 0 3px #fff6}
+.pad h3{font-size:15.5px}.pad .muted{font-size:13px}
+.tag{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.t0{background:#1d8a4e1f;color:var(--ok)}.t1{background:#c98a1226;color:var(--warn)}.t2{background:#c63a3222;color:var(--bad)}.t3{background:#5b6b6322;color:var(--mute)}
+.scale{grid-column:2/4;height:12px;border-radius:99px;position:relative;margin-top:2px}
+.scale i{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--ink);border:2px solid var(--card)}
+</style>
+<section class="scr" id="s-res">
+  <div class="verdict" id="vcard"></div>
+  <div class="bot" style="margin-top:14px"><div class="av"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4" fill="#f8f6f1"/><circle cx="9.5" cy="13" r="1.6" fill="#10291f"/><circle cx="14.5" cy="13" r="1.6" fill="#10291f"/><path d="M12 3v4" stroke="#d9771f" stroke-width="2"/></svg></div><div class="bub" id="botsay"></div></div>
+  <div class="sec">Pad-by-pad reading</div>
+  <div class="card" style="padding:2px 16px" id="pads"></div>
+  <div class="row" style="margin-top:14px"><button class="btn alt" id="copy">Copy report</button><button class="btn" data-go="steps">New test</button></div>
+  <p class="muted" style="margin-top:14px;font-size:12.5px">Smart-Dairy is a school Shark Tank prototype. Readings are a screening guide, not a certified lab result.</p>
+</section>
+
+<section class="scr" id="s-chart">
+  <h2 style="font-size:24px">Colour reference chart</h2>
+  <p class="muted">The same scale printed on the calibration card in every kit. Left is pure, right means adulterant found.</p>
+  <div class="card" style="padding:2px 16px;margin-top:10px" id="chartList"></div>
+</section>
+
+<section class="scr" id="s-hist">
+  <h2 style="font-size:24px">Your test history</h2>
+  <p class="muted">Saved on this phone only.</p>
+  <div id="histList" style="margin-top:10px"></div>
+</section>
+
+  </main>
+  <nav class="tabs" id="tabs">
+    <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
+    <button data-go="steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan</button>
+    <button data-go="chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>Chart</button>
+    <button data-go="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+  </nav>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PADS=[
+ {n:'Starch & Maida',t:'Iodine pad',s:['No starch','Trace starch','Starch / maida found'],r:[['#E9B54E',0],['#D4A25A',0],['#9B7488',1],['#4A3F78',2],['#232445',2]],adv:'flour or starch used to bulk up weight'},
+ {n:'Palm oil fats',t:'Lipophilic dye pad',s:['Milk fat only','Some vegetable fat','Analogue palm-oil fat'],r:[['#F3EAD6',0],['#EFD9C8',0],['#EDB3A8',1],['#DD6A6A',2],['#C2333F',2]],adv:'vegetable oil replacing milk fat (analogue paneer)'},
+ {n:'Synthetic urea',t:'Urease zone',s:['No urea','Trace urea','Urea found'],r:[['#E7D44C',0],['#C9CF4E',0],['#8DBB63',1],['#3F86B0',2],['#2A5AA6',2]],adv:'synthetic urea, a sign of fake (synthetic) milk solids'},
+ {n:'Detergent & soda',t:'Surfactant indicator',s:['No detergent','Slightly alkaline','Detergent / soda found'],r:[['#E4D05A',0],['#D4BE6E',0],['#AE8FA2',1],['#7F4F98',2],['#5E2E82',2]],adv:'detergent or washing soda used to whiten and stretch'},
+ {n:'Formalin & H₂O₂',t:'Peroxidase pad',s:['No preservatives','Trace preservative','Formalin / peroxide found'],r:[['#F4F0E4',0],['#EADFD8',0],['#E3B9CC',1],['#B54C86',2],['#4D63AE',2]],adv:'formalin or hydrogen peroxide hiding spoilage'}
+];
+const SAMPLES=['Paneer','Khoya','Cheese','Mithai'];
+let sample='Paneer', pts=[], imgEl=$('#photo'), result=null;
+
+const store={get(){try{return JSON.parse(localStorage.getItem('sd-hist')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('sd-hist',JSON.stringify(v.slice(0,20)))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function go(name){
+  $$('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+name));
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===name||(name==='place'||name==='think'||name==='res')&&b.dataset.go==='steps'));
+  $('#main').scrollTop=0;
+  if(name==='hist')renderHist();
+  if(name==='steps')$('#stepSample').textContent='Testing: '+sample;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+$('#samples').innerHTML=SAMPLES.map(s=>`<button class="chip${s===sample?' on':''}" data-s="${s}">${s}</button>`).join('');
+$('#samples').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sample=b.dataset.s;$$('.chip').forEach(c=>c.classList.toggle('on',c===b))});
+
+// timers
+$$('.tmr').forEach(b=>b.addEventListener('click',()=>{
+  if(b._iv)return; let t=+b.dataset.t; b.classList.remove('done');
+  const f=()=>{b.textContent=t>0?`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} remaining`:'Done ✓';if(t<=0){clearInterval(b._iv);b._iv=null;b.classList.add('done')}t--};
+  f(); b._iv=setInterval(f,1000);
+}));
+
+// colour maths
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgb2hex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+function lab([r,g,b]){
+  const f=v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92};
+  const R=f(r),G=f(g),B=f(b);
+  let x=(R*0.4124+G*0.3576+B*0.1805)/0.95047,y=R*0.2126+G*0.7152+B*0.0722,z=(R*0.0193+G*0.1192+B*0.9505)/1.08883;
+  const h=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;
+  x=h(x);y=h(y);z=h(z);
+  return [116*y-16,500*(x-y),200*(y-z)];
+}
+const dE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function hsv([r,g,b]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return [0,mx?((mx-mn)/mx):0,mx/255]}
+
+// image -> canvas
+function toCanvas(img,max){
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);return c;
+}
+
+// auto-detect pads with PCA over coloured pixels
+function detect(img){
+  const c=toCanvas(img,320),W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,P=[];
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4,[,s,v]=hsv([d[i],d[i+1],d[i+2]]);if(s>0.3&&v>0.2&&v<0.98)P.push([x,y])}
+  if(P.length<60)return defaults();
+  let mx=0,my=0;P.forEach(p=>{mx+=p[0];my+=p[1]});mx/=P.length;my/=P.length;
+  let sxx=0,syy=0,sxy=0;P.forEach(([x,y])=>{sxx+=(x-mx)**2;syy+=(y-my)**2;sxy+=(x-mx)*(y-my)});
+  const a=0.5*Math.atan2(2*sxy,sxx-syy),ux=Math.cos(a),uy=Math.sin(a);
+  const t=P.map(([x,y])=>(x-mx)*ux+(y-my)*uy).sort((p,q)=>p-q);
+  const t0=t[Math.floor(t.length*.04)],t1=t[Math.floor(t.length*.96)];
+  if(t1-t0<W*0.15)return defaults();
+  return PADS.map((_,i)=>{const tt=t0+(t1-t0)*(i+.5)/5;return [(mx+tt*ux)/W,(my+tt*uy)/H]});
+}
+const defaults=()=>PADS.map((_,i)=>[0.2+0.15*i,0.5]);
+
+// markers
+function drawMarkers(){
+  $$('.mk').forEach(m=>m.remove());
+  pts.forEach((p,i)=>{
+    const m=document.createElement('div');m.className='mk';m.textContent=i+1;m.style.left=p[0]*100+'%';m.style.top=p[1]*100+'%';
+    m.addEventListener('pointerdown',e=>{m.setPointerCapture(e.pointerId);m.style.cursor='grabbing'});
+    m.addEventListener('pointermove',e=>{if(!m.hasPointerCapture(e.pointerId))return;const r=imgEl.getBoundingClientRect();
+      pts[i]=[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];
+      m.style.left=pts[i][0]*100+'%';m.style.top=pts[i][1]*100+'%'});
+    m.addEventListener('pointerup',()=>m.style.cursor='grab');
+    $('#stage').appendChild(m);
+  });
+}
+$('#leg').innerHTML=PADS.map((p,i)=>`<span><b>${i+1}</b> ${p.n}</span>`).join('');
+$('#flip').onclick=()=>{pts.reverse();drawMarkers()};
+$('#redo').onclick=()=>go('steps');
+
+function loadImage(src,preset){
+  imgEl.onload=()=>{pts=preset||detect(imgEl);go('place');drawMarkers()};
+  imgEl.src=src;
+}
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;loadImage(URL.createObjectURL(f));e.target.value=''});
+
+// analysis
+function analyse(){
+  const c=toCanvas(imgEl,900),W=c.width,H=c.height,ctx=c.getContext('2d'),d=ctx.getImageData(0,0,W,H).data;
+  const P=pts.map(p=>[p[0]*W,p[1]*H]);
+  let sp=0;for(let i=1;i<5;i++)sp+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);sp=Math.max(12,sp/4);
+  // white reference: bright, low-saturation pixels around the strip
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),pad=sp*1.1;
+  const bx0=Math.max(0,Math.min(...xs)-pad|0),bx1=Math.min(W-1,Math.max(...xs)+pad|0),by0=Math.max(0,Math.min(...ys)-pad|0),by1=Math.min(H-1,Math.max(...ys)+pad|0);
+  const px=[];for(let y=by0;y<=by1;y+=2)for(let x=bx0;x<=bx1;x+=2){const i=(y*W+x)*4,c3=[d[i],d[i+1],d[i+2]];if(hsv(c3)[1]<0.22)px.push(c3)}
+  px.sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));
+  const top=px.slice(0,Math.max(5,px.length*0.05|0));
+  let wb=[1,1,1];
+  if(top.length){const m=[0,1,2].map(k=>top.reduce((s,c3)=>s+c3[k],0)/top.length);wb=m.map(v=>Math.max(0.6,Math.min(1.8,245/Math.max(v,1))))}
+  const r=Math.max(3,sp*0.24);
+  return P.map(([cx,cy],i)=>{
+    const ch=[[],[],[]];
+    for(let y=Math.max(0,cy-r|0);y<=Math.min(H-1,cy+r);y++)for(let x=Math.max(0,cx-r|0);x<=Math.min(W-1,cx+r);x++){
+      if((x-cx)**2+(y-cy)**2>r*r)continue;const j=(y*W+x)*4;for(let k=0;k<3;k++)ch[k].push(d[j+k]*wb[k])}
+    const med=ch.map(a=>{a.sort((p,q)=>p-q);return a[a.length>>1]||0});
+    const L=lab(med),ds=PADS[i].r.map(([h,lv])=>({lv,h,d:dE(L,lab(hex2rgb(h)))}));
+    const idx=ds.reduce((b,x,k)=>x.d<ds[b].d?k:b,0),best=ds[idx];
+    const other=Math.min(...ds.filter(x=>x.lv!==best.lv).map(x=>x.d));
+    const conf=Math.round(Math.max(55,Math.min(99,100-best.d*0.8-(best.d/(other+0.01))*20)));
+    return {c:rgb2hex(med),lv:best.d>48?3:best.lv,pos:idx/(PADS[i].r.length-1),conf};
+  });
+}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const AV=$('.av').outerHTML;
+async function run(){
+  go('think');$('#thumb').src=imgEl.src;const chat=$('#chat');chat.innerHTML='';
+  result=analyse();
+  const lines=['Normalising kitchen lighting against the white strip…','Locating the 5 reaction pads…','Reading RGB / HSV values on each pad…','Matching colours to the calibration scale…'];
+  for(const l of lines){
+    const el=document.createElement('div');el.className='bot';el.innerHTML=AV+'<div class="bub"><span class="d"><i></i><i></i><i></i></span></div>';chat.appendChild(el);
+    await sleep(650);el.querySelector('.bub').textContent=l;await sleep(250);
+  }
+  await sleep(300);showResult(true);
+}
+$('#go').onclick=run;
+
+function verdictOf(r){const hi=Math.max(...r.map(x=>x.lv===3?0:x.lv));const unclear=r.some(x=>x.lv===3);return {hi,unclear}}
+function showResult(save){
+  const r=result,{hi,unclear}=verdictOf(r);
+  const V=[['Fit for consumption','#1d8a4e','All five pads match the pure range.'],['Use with caution','#b07a0c','Traces detected. Buy from a trusted source next time.'],['High risk: do not eat','#c63a32','Adulterants detected. Avoid this batch.']][hi];
+  const found=r.map((x,i)=>x.lv===2?i:-1).filter(i=>i>=0),trace=r.map((x,i)=>x.lv===1?i:-1).filter(i=>i>=0);
+  const conf=Math.round(r.reduce((s,x)=>s+x.conf,0)/5);
+  $('#vcard').style.background=V[1];
+  $('#vcard').innerHTML=`<small>${esc(sample)} · Smart-Dairy AI verdict</small><h2>${V[0]}</h2><p>${V[2]}</p><div class="ring"><b style="font:700 17px 'Space Grotesk'">${conf}%</b></div>`;
+  let say;
+  if(found.length)say=`I found signs of ${found.map(i=>PADS[i].adv).join('; and ')}. I would not serve this ${sample.toLowerCase()}, especially to children.`;
+  else if(trace.length)say=`Mostly clean, but the ${trace.map(i=>PADS[i].n.toLowerCase()).join(' and ')} pad${trace.length>1?'s show':' shows'} a slight change. Retest a fresh piece to be sure.`;
+  else say=`Great news! No starch, palm oil, urea, detergent or formalin detected. This ${sample.toLowerCase()} looks pure.`;
+  if(unclear)say+=' One pad was hard to read, so try a retake in daylight on a white surface.';
+  $('#botsay').textContent=say;
+  $('#pads').innerHTML=r.map((x,i)=>{const p=PADS[i];return `<div class="pad"><div class="sw" style="background:${x.c}"></div><div><h3>${i+1}. ${p.n}</h3><div class="muted">${p.t} · ${x.lv===3?'unclear':x.conf+'% match'}</div></div><span class="tag t${x.lv}">${x.lv===3?'Retake':p.s[x.lv]}</span><div class="scale" style="background:linear-gradient(90deg,${p.r.map(q=>q[0]).join(',')})"><i style="left:${x.pos*100}%"></i></div></div>`}).join('');
+  go('res');
+  if(save){const h=store.get();h.unshift({t:Date.now(),s:sample,v:V[0],hi,c:r.map(x=>x.c),lv:r.map(x=>x.lv)});store.set(h)}
+  $('#copy').onclick=async()=>{
+    const txt=`Smart-Dairy test: ${sample}\nVerdict: ${V[0]} (${conf}% confidence)\n`+r.map((x,i)=>`${i+1}. ${PADS[i].n}: ${x.lv===3?'unclear':PADS[i].s[x.lv]}`).join('\n');
+    try{await navigator.clipboard.writeText(txt);$('#copy').textContent='Copied ✓'}catch(e){$('#copy').textContent='Copy blocked'}
+    setTimeout(()=>$('#copy').textContent='Copy report',1800);
+  };
+}
+
+$('#chartList').innerHTML=PADS.map((p,i)=>`<div class="pad" style="grid-template-columns:1fr"><div><h3>${i+1}. ${p.n}</h3><div class="muted">${p.t}</div></div><div class="scale" style="grid-column:1;height:26px;border-radius:8px;background:linear-gradient(90deg,${p.r.map(q=>q[0]).join(',')})"></div><div class="muted" style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>${p.s[0]}</span><span>${p.s[2]}</span></div></div>`).join('');
+
+function renderHist(){
+  const h=store.get(),el=$('#histList');
+  if(!h.length){el.innerHTML='<div class="card muted">No tests yet. Scan a strip and your results will appear here.</div>';return}
+  el.innerHTML=h.map(x=>`<div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:center"><div style="display:flex;gap:3px">${x.c.map(c=>`<i style="width:12px;height:30px;border-radius:3px;background:${esc(c)}"></i>`).join('')}</div><div style="flex:1"><b>${esc(x.s)}</b><div class="muted" style="font-size:13px">${new Date(x.t).toLocaleString()}</div></div><span class="tag t${+x.hi||0}">${esc(x.v)}</span></div>`).join('');
+}
+
+// demo strip photos (drawn on canvas)
+function demo(kind){
+  const cols=kind==='pure'?['#E6B551','#F1E8D5','#E3D24E','#E1CE5E','#F2EEE2']:['#2B2B55','#EFD5C4','#4388B0','#D7C06A','#E3B9CC'];
+  const c=document.createElement('canvas');c.width=1000;c.height=640;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1000,640);g.addColorStop(0,'#e9e4da');g.addColorStop(1,'#cfc8ba');x.fillStyle=g;x.fillRect(0,0,1000,640);
+  for(let i=0;i<40;i++){x.strokeStyle=`rgba(120,105,85,${Math.random()*.06})`;x.lineWidth=2;x.beginPath();x.moveTo(0,i*16+Math.random()*8);x.lineTo(1000,i*16+Math.random()*30);x.stroke()}
+  const ang=-0.1,cx=500,cy=320;x.save();x.translate(cx,cy);x.rotate(ang);
+  x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=8;x.fillStyle='#fbfbf8';x.beginPath();x.roundRect(-420,-48,840,96,10);x.fill();x.shadowColor='transparent';
+  x.fillStyle='#0e7c6b';x.beginPath();x.roundRect(-420,-48,150,96,[10,0,0,10]);x.fill();
+  x.fillStyle='#fff';x.font='700 26px "Space Grotesk",sans-serif';x.fillText('SMART',-398,-6);x.fillText('DAIRY',-398,26);
+  const loc=[];cols.forEach((col,i)=>{const px=-210+i*125;x.fillStyle=col;x.beginPath();x.roundRect(px-34,-34,68,68,6);x.fill();
+    for(let k=0;k<160;k++){x.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},.05)`;x.fillRect(px-34+Math.random()*66,-34+Math.random()*66,3,3)}
+    loc.push([(cx+px*Math.cos(ang))/1000,(cy+px*Math.sin(ang))/640])});
+  x.restore();
+  x.globalCompositeOperation='multiply';x.fillStyle='rgb(255,240,215)';x.fillRect(0,0,1000,640);
+  const s=x.createRadialGradient(850,80,50,850,80,800);s.addColorStop(0,'rgba(255,255,255,0)');s.addColorStop(1,'rgba(200,195,190,1)');x.fillStyle=s;x.fillRect(0,0,1000,640);
+  x.globalCompositeOperation='source-over';
+  sample='Paneer';$$('.chip').forEach(ch=>ch.classList.toggle('on',ch.dataset.s==='Paneer'));
+  loadImage(c.toDataURL('image/jpeg',.9),loc);
+}
+$$('[data-demo]').forEach(b=>b.onclick=()=>demo(b.dataset.demo));
+}
+</script>
+</body>
+</html>
